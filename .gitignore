@@ -1,0 +1,27 @@
+
+# Python environment
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+credentials.json
+.streamlit/secrets.toml
+
+# n8n local data
+.n8n/
+n8n_data/
+
+# IDE and system files
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Generated files
+*.log
+reorder_proposals.csv

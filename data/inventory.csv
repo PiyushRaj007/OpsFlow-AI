@@ -1,0 +1,7 @@
+sku,material,unit,stock,daily_usage,lead_days,safety_stock,incoming,pack_size,supplier
+RM01,Milk,L,120,60,2,80,0,20,Dairy Partner
+RM02,Whey protein,kg,80,8,5,20,0,10,Protein Partner
+RM03,Cocoa,kg,15,4,4,10,0,5,Cocoa Partner
+RM04,Sweetener,kg,42,3,5,10,0,5,Ingredient Partner
+RM05,Cups,pcs,500,200,3,300,200,100,Packaging Partner
+RM06,Lids,pcs,1600,200,3,300,0,100,Packaging Partner

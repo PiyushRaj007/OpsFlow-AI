@@ -1,0 +1,77 @@
+{
+  "name": "ai-supplier-draft",
+  "nodes": [
+    {
+      "id": "aa1c5d72-e505-41ad-812b-435333e385c8",
+      "name": "Manual trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "bec8cd15-6e78-4bc4-aa0d-98231c1fb8e5",
+      "name": "Sample approved-for-drafting proposal",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{material:\"Milk\",quantity:500,unit:\"L\",supplier:\"Dairy Partner\"}}];"
+      }
+    },
+    {
+      "id": "0eadcc90-a1b8-4c4d-85b5-2a208a69f159",
+      "name": "Gemini draft",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({contents:[{parts:[{text:\"Draft a short request for quotation, not an order. Preserve exact quantities. Data: \"+JSON.stringify($json)}]}]}) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Manual trigger": {
+      "main": [
+        [
+          {
+            "node": "Sample approved-for-drafting proposal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample approved-for-drafting proposal": {
+      "main": [
+        [
+          {
+            "node": "Gemini draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

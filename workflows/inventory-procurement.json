@@ -1,0 +1,112 @@
+{
+  "name": "inventory-procurement",
+  "nodes": [
+    {
+      "id": "aa1c5d72-e505-41ad-812b-435333e385c8",
+      "name": "Manual trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "4a9cc5f4-7003-435e-90c5-a1f54a2800a3",
+      "name": "Demo inventory",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{\"sku\": \"RM01\", \"material\": \"Milk\", \"unit\": \"L\", \"stock\": 120.0, \"daily_usage\": 60.0, \"lead_days\": 2.0, \"safety_stock\": 80.0, \"incoming\": 0.0, \"pack_size\": 20.0, \"supplier\": \"Dairy Partner\"}, {\"sku\": \"RM02\", \"material\": \"Whey protein\", \"unit\": \"kg\", \"stock\": 80.0, \"daily_usage\": 8.0, \"lead_days\": 5.0, \"safety_stock\": 20.0, \"incoming\": 0.0, \"pack_size\": 10.0, \"supplier\": \"Protein Partner\"}, {\"sku\": \"RM03\", \"material\": \"Cocoa\", \"unit\": \"kg\", \"stock\": 15.0, \"daily_usage\": 4.0, \"lead_days\": 4.0, \"safety_stock\": 10.0, \"incoming\": 0.0, \"pack_size\": 5.0, \"supplier\": \"Cocoa Partner\"}, {\"sku\": \"RM04\", \"material\": \"Sweetener\", \"unit\": \"kg\", \"stock\": 42.0, \"daily_usage\": 3.0, \"lead_days\": 5.0, \"safety_stock\": 10.0, \"incoming\": 0.0, \"pack_size\": 5.0, \"supplier\": \"Ingredient Partner\"}, {\"sku\": \"RM05\", \"material\": \"Cups\", \"unit\": \"pcs\", \"stock\": 500.0, \"daily_usage\": 200.0, \"lead_days\": 3.0, \"safety_stock\": 300.0, \"incoming\": 200.0, \"pack_size\": 100.0, \"supplier\": \"Packaging Partner\"}, {\"sku\": \"RM06\", \"material\": \"Lids\", \"unit\": \"pcs\", \"stock\": 1600.0, \"daily_usage\": 200.0, \"lead_days\": 3.0, \"safety_stock\": 300.0, \"incoming\": 0.0, \"pack_size\": 100.0, \"supplier\": \"Packaging Partner\"}].map(json => ({json}));"
+      }
+    },
+    {
+      "id": "7a9c9816-0cf9-4506-aaf8-f1afab18cbd7",
+      "name": "Reorder calculation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return $input.all().map(({json:r})=>{const [s,d,l,b,i,p]=['stock','daily_usage','lead_days','safety_stock','incoming','pack_size'].map(k=>Number(r[k]));if(![s,d,l,b,i,p].every(x=>Number.isFinite(x)&&x>=0)||p===0)throw new Error('Invalid inventory');const point=d*l+b,position=s+i,qty=position<=point?Math.ceil(Math.max(0,d*(l+7)+b-position)/p)*p:0;return {json:{...r,reorder_point:point,position,reorder_qty:qty,status:qty?'REORDER':'OK'}};});"
+      }
+    },
+    {
+      "id": "c1ed050b-2f8e-4c8a-80db-fa9893286899",
+      "name": "Draft purchase proposals",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return $input.all().filter(x=>x.json.reorder_qty>0).map(({json:r})=>({json:{...r,proposal_id:r.sku+'-'+new Date().toISOString().slice(0,10),approval_status:'PENDING',email_draft:`Dear ${r.supplier}, please confirm availability and price for ${r.reorder_qty} ${r.unit} of ${r.material}. This is a request for quotation, not a purchase order.`}}));"
+      }
+    },
+    {
+      "id": "ed3fcb0a-821e-43c3-b83f-0b4c00bd99ee",
+      "name": "Operations summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const rows=$input.all().map(x=>x.json);return [{json:{materials:rows.length,reorder_candidates:rows.filter(r=>r.reorder_qty>0).length,shortages:rows.filter(r=>r.reorder_qty>0).map(r=>({sku:r.sku,quantity:r.reorder_qty,unit:r.unit}))}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Manual trigger": {
+      "main": [
+        [
+          {
+            "node": "Demo inventory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo inventory": {
+      "main": [
+        [
+          {
+            "node": "Reorder calculation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reorder calculation": {
+      "main": [
+        [
+          {
+            "node": "Draft purchase proposals",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Operations summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

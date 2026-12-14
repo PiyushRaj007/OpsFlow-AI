@@ -1,0 +1,46 @@
+{
+  "name": "production-planning",
+  "nodes": [
+    {
+      "id": "aa1c5d72-e505-41ad-812b-435333e385c8",
+      "name": "Manual trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "c7e85f22-00fd-44ea-8241-8280b9e8517d",
+      "name": "Production feasibility",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const stock={RM01:120,RM02:80,RM03:15};const recipe={RM01:2,RM02:0.5,RM03:0.2};const planned=100;const capacity=Math.floor(Math.min(...Object.keys(recipe).map(k=>stock[k]/recipe[k])));return [{json:{planned_batches:planned,feasible_batches:Math.min(planned,capacity),capacity,shortages:Object.keys(recipe).filter(k=>stock[k]<recipe[k]*planned).map(k=>({sku:k,shortage:recipe[k]*planned-stock[k]}))}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Manual trigger": {
+      "main": [
+        [
+          {
+            "node": "Production feasibility",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
